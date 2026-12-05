@@ -96,6 +96,91 @@ KNOWN_DYNAMIC_PATTERNS = {
 
 USERCONFIG_PROPERTY_RE = re.compile(r"""public\s+[\w<>\[\],? ]+?\s+(\w+)\s*{\s*get;\s*set;\s*}""")
 
+# --- Settings page selectors -------------------------------------------------
+# applyTweaks.js marks forced settings on jellyfin-web's own settings pages (the
+# lock / "Force for all users" notes). It finds each control with a CSS selector
+# from getLockRules(). If upstream renames an id, class or field name, that
+# selector silently stops matching and the setting loses its lock note while
+# still being forced, so nobody notices. The selectors are read from
+# applyTweaks.js itself, so new lock rules are covered without editing this file.
+APPLY_TWEAKS_PATH = Path(__file__).resolve().parents[2] / "Jellyfin.Plugin.JellyTweaks" / "Configuration" / "applyTweaks.js"
+
+# The settings pages and dialogs the lock rules target: legacy templates, the
+# scripts that build parts of them at runtime, and Jellyfin 12's React Display page.
+UI_SOURCES = {
+    name: f"{RAW_BASE_WEB}/{path}"
+    for name, path in {
+        "displaySettings.template.html": "src/components/displaySettings/displaySettings.template.html",
+        "DisplayPreferences.tsx": "src/apps/modern/features/preferences/components/DisplayPreferences.tsx",
+        "LibraryPreferences.tsx": "src/apps/modern/features/preferences/components/LibraryPreferences.tsx",
+        "LocalizationPreferences.tsx": "src/apps/modern/features/preferences/components/LocalizationPreferences.tsx",
+        "NextUpPreferences.tsx": "src/apps/modern/features/preferences/components/NextUpPreferences.tsx",
+        "ItemDetailPreferences.tsx": "src/apps/modern/features/preferences/components/ItemDetailPreferences.tsx",
+        "homeScreenSettings.template.html": "src/components/homeScreenSettings/homeScreenSettings.template.html",
+        "homeScreenSettings.js": "src/components/homeScreenSettings/homeScreenSettings.js",
+        "playbackSettings.template.html": "src/components/playbackSettings/playbackSettings.template.html",
+        "playbackSettings.js": "src/components/playbackSettings/playbackSettings.js",
+        "subtitlesettings.template.html": "src/components/subtitlesettings/subtitlesettings.template.html",
+        "controls/index.html": "src/apps/legacy/controllers/user/controls/index.html",
+        "login/index.html": "src/apps/legacy/controllers/session/login/index.html",
+        "guide-settings.template.html": "src/components/guide/guide-settings.template.html",
+    }.items()
+}
+
+# Selector tokens not expected on jellyfin-web master, with the reason. Some are only
+# in older web versions the plugin still supports (their source no longer changes),
+# others are built at runtime and are checked another way.
+SELECTOR_TOKENS_NOT_ON_MASTER = {
+    "segmentTypeAction__": "id built at runtime by getId() in mediaSegmentSettings.ts; see the segment action key template pattern",
+    "screensaverInterval": "Jellyfin 10.11's Display page; renamed to backdropScreensaverInterval in 12",
+}
+
+# First selector argument of field('Name', 'selector', ...) and add('selector', ...),
+# plus the bitrate table rows ['Video', true, '.selector']. A trailing `+` means the
+# literal is only the start of a selector built at runtime (e.g. '#selectHomeSection' + n).
+LOCK_SELECTOR_RES = [
+    re.compile(r"""\bfield\(\s*'[^']*'(?:\s*\+\s*\w+)?\s*,\s*'([^']+)'(\s*\+)?"""),
+    re.compile(r"""\badd\(\s*'([^']+)'(\s*\+)?"""),
+    re.compile(r"""\[\s*'(?:Video|Audio)'\s*,\s*(?:true|false)\s*,\s*'([^']+)'(\s*\+)?\s*\]"""),
+]
+SELECTOR_TOKEN_RE = re.compile(r"""([#.])([\w-]+)|\[name="([\w-]+)"\]""")
+
+
+def extract_lock_selectors(script: str) -> list[tuple[str, bool]]:
+    start = script.find("function getLockRules")
+    if start < 0:
+        raise ValueError("getLockRules() not found in applyTweaks.js")
+    end = script.find("\n    function ", start + 1)
+    body = script[start:end if end > 0 else len(script)]
+    found: dict[str, bool] = {}
+    for pattern in LOCK_SELECTOR_RES:
+        for selector, concatenated in pattern.findall(body):
+            found[selector] = bool(concatenated)
+    return sorted(found.items())
+
+
+def selector_tokens(selector: str, is_prefix: bool) -> list[tuple[str, str, bool]]:
+    """(kind, token, prefix_only) for each id, class and name= in a selector list."""
+    tokens = []
+    for alternative in selector.split(","):
+        matches = list(SELECTOR_TOKEN_RE.finditer(alternative))
+        for i, m in enumerate(matches):
+            # Only the last token of a concatenated literal can be cut short.
+            prefix_only = is_prefix and i == len(matches) - 1 and m.end() == len(alternative.rstrip())
+            if m.group(3):
+                tokens.append(("name", m.group(3), prefix_only))
+            else:
+                tokens.append(("id" if m.group(1) == "#" else "class", m.group(2), prefix_only))
+    return tokens
+
+
+def token_present(kind: str, token: str, prefix_only: bool, ui_text: str) -> bool:
+    if kind == "name":
+        # name="x" in templates, name='x' in JSX, inputProps={{ name: 'x' }} for MUI selects.
+        return re.search(r"""\bname\s*[:=]\s*\{?\s*['"]""" + re.escape(token) + r"""['"]""", ui_text) is not None
+    tail = "" if prefix_only else r"(?![\w-])"
+    return re.search(r"(?<![\w-])" + re.escape(token) + tail, ui_text) is not None
+
 
 def fetch(url: str) -> str:
     with urllib.request.urlopen(url, timeout=30) as response:  # noqa: S310 (public, read-only, pinned hosts)
@@ -132,6 +217,10 @@ def main() -> int:
         for name, url in SOURCES.items():
             raw_sources[name] = fetch(url)
             print(f"  OK  {name} ({len(raw_sources[name])} bytes)")
+        ui_sources = {}
+        for name, url in UI_SOURCES.items():
+            ui_sources[name] = fetch(url)
+            print(f"  OK  {name} ({len(ui_sources[name])} bytes)")
     except Exception as exc:  # noqa: BLE001
         print(f"::error::Failed to fetch upstream source: {exc}")
         return 2
@@ -178,6 +267,25 @@ def main() -> int:
     for description, (source, needle) in KNOWN_DYNAMIC_PATTERNS.items():
         if needle not in raw_sources[source]:
             failures.append(f"[dynamic pattern] {description}: exact snippet no longer found in {source}. Review manually.")
+
+    # Every id, class and field name the settings page lock rules use must still
+    # exist in the upstream page sources.
+    ui_text = "\n".join(ui_sources.values())
+    lock_selectors = extract_lock_selectors(APPLY_TWEAKS_PATH.read_text(encoding="utf-8"))
+    if not lock_selectors:
+        failures.append("[settings page] no lock selectors found in applyTweaks.js getLockRules(); the extraction regex needs updating")
+    checked_tokens = set()
+    for selector, is_prefix in lock_selectors:
+        for kind, token, prefix_only in selector_tokens(selector, is_prefix):
+            if token in SELECTOR_TOKENS_NOT_ON_MASTER or (kind, token) in checked_tokens:
+                continue
+            checked_tokens.add((kind, token))
+            if not token_present(kind, token, prefix_only, ui_text):
+                failures.append(
+                    f"[settings page] {kind} '{token}' (lock selector \"{selector}\") no longer found in the upstream "
+                    f"settings pages. The forced setting will lose its lock note there; update getLockRules() in applyTweaks.js"
+                )
+    print(f"\nChecked {len(checked_tokens)} settings page selector tokens from {len(lock_selectors)} lock rules.")
 
     # Informational only: settings that exist upstream but aren't in our manifest yet.
     # Keys we've deliberately decided not to track (see ignoredUnmanifestedKeys in the
