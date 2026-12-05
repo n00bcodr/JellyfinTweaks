@@ -99,6 +99,11 @@ public class JellyTweaksController : ControllerBase
             config.ForceEnableNextEpisodeAutoPlay,
             config.ForceHidePlayedInLatest,
             config.ForceDisplayMissingEpisodes,
+            config.ForceSegmentActionIntro,
+            config.ForceSegmentActionPreview,
+            config.ForceSegmentActionRecap,
+            config.ForceSegmentActionCommercial,
+            config.ForceSegmentActionOutro,
 
             config.ForceAppTheme,
             config.ForceDashboardTheme,

@@ -468,6 +468,52 @@
                         </select>
                     </div>
                     <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="ForceSegmentActionIntro">Media Segment Action: Intro <span class="jtScopeBadge jtScopeBrowser">Browser</span></label>
+                        <select id="ForceSegmentActionIntro" is="emby-select" name="ForceSegmentActionIntro">
+                            <option value="">Don't manage</option>
+                            <option value="None">None</option>
+                            <option value="AskToSkip">Ask to skip</option>
+                            <option value="Skip">Skip</option>
+                        </select>
+                        <div class="fieldDescription">What to do when playback reaches a media segment of this type. Requires segments from a media segment provider.</div>
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="ForceSegmentActionPreview">Media Segment Action: Preview <span class="jtScopeBadge jtScopeBrowser">Browser</span></label>
+                        <select id="ForceSegmentActionPreview" is="emby-select" name="ForceSegmentActionPreview">
+                            <option value="">Don't manage</option>
+                            <option value="None">None</option>
+                            <option value="AskToSkip">Ask to skip</option>
+                            <option value="Skip">Skip</option>
+                        </select>
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="ForceSegmentActionRecap">Media Segment Action: Recap <span class="jtScopeBadge jtScopeBrowser">Browser</span></label>
+                        <select id="ForceSegmentActionRecap" is="emby-select" name="ForceSegmentActionRecap">
+                            <option value="">Don't manage</option>
+                            <option value="None">None</option>
+                            <option value="AskToSkip">Ask to skip</option>
+                            <option value="Skip">Skip</option>
+                        </select>
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="ForceSegmentActionCommercial">Media Segment Action: Commercial <span class="jtScopeBadge jtScopeBrowser">Browser</span></label>
+                        <select id="ForceSegmentActionCommercial" is="emby-select" name="ForceSegmentActionCommercial">
+                            <option value="">Don't manage</option>
+                            <option value="None">None</option>
+                            <option value="AskToSkip">Ask to skip</option>
+                            <option value="Skip">Skip</option>
+                        </select>
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="ForceSegmentActionOutro">Media Segment Action: Outro <span class="jtScopeBadge jtScopeBrowser">Browser</span></label>
+                        <select id="ForceSegmentActionOutro" is="emby-select" name="ForceSegmentActionOutro">
+                            <option value="">Don't manage</option>
+                            <option value="None">None</option>
+                            <option value="AskToSkip">Ask to skip</option>
+                            <option value="Skip">Skip</option>
+                        </select>
+                    </div>
+                    <div class="inputContainer">
                         <label class="inputLabel inputLabelUnfocused" for="ForceRememberAudioSelections">Set Audio Track Based on Previous Item <span class="jtScopeBadge jtScopeServer">Server</span></label>
                         <select id="ForceRememberAudioSelections" is="emby-select" name="ForceRememberAudioSelections">
                             <option value="">Don't manage</option>
@@ -993,6 +1039,11 @@
                 'ForceAllowedAudioChannels',
                 'ForceSelectAudioNormalization',
                 'ForceStillWatchingPrompt',
+                'ForceSegmentActionIntro',
+                'ForceSegmentActionPreview',
+                'ForceSegmentActionRecap',
+                'ForceSegmentActionCommercial',
+                'ForceSegmentActionOutro',
                 'ForceAppTheme',
                 'ForceDashboardTheme',
                 'ForceScreensaver',

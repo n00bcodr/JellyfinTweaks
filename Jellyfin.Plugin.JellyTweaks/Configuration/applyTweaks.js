@@ -100,6 +100,13 @@
             if (config.ForceStillWatchingPrompt) {
                 setStorageItem(userId, 'stillWatchingPrompt', config.ForceStillWatchingPrompt);
             }
+            // Media Segment Actions (per-user localStorage, userSettings.get(..., false))
+            ['Intro', 'Preview', 'Recap', 'Commercial', 'Outro'].forEach(function (type) {
+                var action = config['ForceSegmentAction' + type];
+                if (action) {
+                    setStorageItem(userId, 'segmentTypeAction__' + type, action);
+                }
+            });
 
             // Audio & Subtitle (additional; per-user localStorage)
             if (config.ForceAllowedAudioChannels) {

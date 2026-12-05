@@ -29,7 +29,7 @@ The settings page is split into tabs, and each setting is tagged **Server** or *
 |---|---|
 | **Display** | Language and date/time locale, desktop and mobile display mode, app theme, backdrops, details banner, screensaver, library page size, Next Up options |
 | **Home** | Home screen sections, library order, which libraries show on the home screen, library folder grouping, default screen per library |
-| **Playback** | Audio and video quality, bitrate limits, transcoding codecs, DTS/TrueHD/Hi10P, remux behavior, next-episode autoplay, cinema mode, theme music/videos |
+| **Playback** | Audio and video quality, bitrate limits, transcoding codecs, DTS/TrueHD/Hi10P, remux behavior, next-episode autoplay, media segment actions (skip intro/outro), cinema mode, theme music/videos |
 | **Subtitles** | Subtitle language and mode, burn-in, PGS rendering, subtitle appearance |
 | **Controls** | Gamepad, smooth scroll |
 | **Live TV & Guide** | Guide indicators, color-coded backgrounds, channel order, favorites at top |

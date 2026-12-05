@@ -57,6 +57,11 @@ public class PluginConfiguration : BasePluginConfiguration
         ForceEnableNextEpisodeAutoPlay = null;
         ForceHidePlayedInLatest = null;
         ForceDisplayMissingEpisodes = null;
+        ForceSegmentActionIntro = null;
+        ForceSegmentActionPreview = null;
+        ForceSegmentActionRecap = null;
+        ForceSegmentActionCommercial = null;
+        ForceSegmentActionOutro = null;
 
         // Branding & Screensaver
         ForceAppTheme = null;
@@ -154,6 +159,14 @@ public class PluginConfiguration : BasePluginConfiguration
     public bool? ForceEnableNextEpisodeAutoPlay { get; set; }
     public bool? ForceHidePlayedInLatest { get; set; }
     public bool? ForceDisplayMissingEpisodes { get; set; }
+
+    // Media Segment Actions: jellyfin-web's MediaSegmentAction values ("None", "AskToSkip",
+    // "Skip"), stored per browser as "segmentTypeAction__<Type>". Null means don't manage.
+    public string? ForceSegmentActionIntro { get; set; }
+    public string? ForceSegmentActionPreview { get; set; }
+    public string? ForceSegmentActionRecap { get; set; }
+    public string? ForceSegmentActionCommercial { get; set; }
+    public string? ForceSegmentActionOutro { get; set; }
 
     // ===================== Branding & Screensaver =====================
     public string? ForceAppTheme { get; set; }

@@ -37,6 +37,7 @@ SOURCES = {
     "appSettings.js": f"{RAW_BASE_WEB}/src/scripts/settings/appSettings.js",
     "guide-settings.js": f"{RAW_BASE_WEB}/src/components/guide/guide-settings.js",
     "subtitlesettings.js": f"{RAW_BASE_WEB}/src/components/subtitlesettings/subtitlesettings.js",
+    "mediaSegmentSettings.ts": f"{RAW_BASE_WEB}/src/apps/legacy/features/playback/utils/mediaSegmentSettings.ts",
     "UserConfiguration.cs": f"{RAW_BASE_SERVER}/MediaBrowser.Model/Configuration/UserConfiguration.cs",
 }
 
@@ -70,6 +71,18 @@ KNOWN_DYNAMIC_PATTERNS = {
     "subtitlesettings.js: subtitle appearance object includes aspectMode": (
         "subtitlesettings.js",
         "aspectMode: context.querySelector('#selectBitmapSubtitleAspectMode').value",
+    ),
+    "mediaSegmentSettings.ts: segment action key template": (
+        "mediaSegmentSettings.ts",
+        "`${PREFIX}__${type}`",
+    ),
+    "mediaSegmentSettings.ts: segment action key prefix": (
+        "mediaSegmentSettings.ts",
+        "const PREFIX = 'segmentTypeAction';",
+    ),
+    "mediaSegmentSettings.ts: segment action is still LOCAL (enableOnServer:false)": (
+        "mediaSegmentSettings.ts",
+        "userSettings.get(getId(type), false)",
     ),
     "userSettings.js: subtitle appearance key": (
         "userSettings.js",
