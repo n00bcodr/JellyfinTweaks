@@ -66,6 +66,7 @@ Tweaks are applied by a script that runs inside the Jellyfin **web client**, so 
   - **Server** settings are written through the Jellyfin API (user configuration and display preferences, e.g. audio/subtitle defaults, library order, home sections, sort order).
   - **Browser** settings are written to the browser's local storage (e.g. display mode, backdrops, playback toggles).
 - This runs every time the web client loads, so a forced value stays forced.
+- The user's own settings pages (Display, Home, Playback, Subtitles, Controls, the Live TV guide settings) double as a Jellyfin Tweaks config page. Every forced control is dimmed, disabled and marked with a lock, so users see their administrator set it. Admins can force any setting from there with **Force for all users**, change a forced value with **Edit**, or **Stop forcing** it.
 
 ### Where Server settings are stored
 | Stored as | Settings | Read by |
