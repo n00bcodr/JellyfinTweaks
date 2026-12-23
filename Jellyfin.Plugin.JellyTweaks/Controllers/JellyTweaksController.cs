@@ -1,5 +1,6 @@
 using System.Linq;
 using MediaBrowser.Controller.Library;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Reflection;
 
@@ -49,7 +50,10 @@ public class JellyTweaksController : ControllerBase
         return new FileStreamResult(stream, "text/css");
     }
 
+    // Any signed-in user's client needs this, but it carries library IDs and admin settings,
+    // so it must not be served anonymously.
     [HttpGet("public-config")]
+    [Authorize]
     public ActionResult GetPublicConfig()
     {
         var config = JellyTweaks.Instance?.Configuration;
@@ -158,7 +162,9 @@ public class JellyTweaksController : ControllerBase
         });
     }
 
+    // Only the admin config page uses this.
     [HttpGet("libraries")]
+    [Authorize(Policy = "RequiresElevation")]
     public ActionResult GetLibraries()
     {
         var libraries = _libraryManager.GetVirtualFolders()
